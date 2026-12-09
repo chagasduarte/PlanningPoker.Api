@@ -1,0 +1,34 @@
+const { Pool } = require('pg');
+const { databaseUrl } = require('./config');
+
+const pool = new Pool({
+  connectionString: databaseUrl,
+  // Postgres gerenciado (Render etc.) exige SSL; local não.
+  ssl: /localhost|127\.0\.0\.1/.test(databaseUrl) ? false : { rejectUnauthorized: false },
+});
+
+async function migrate() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS users (
+      id           BIGSERIAL PRIMARY KEY,
+      provider     TEXT NOT NULL,
+      provider_id  TEXT NOT NULL,
+      name         TEXT NOT NULL,
+      email        TEXT,
+      avatar_url   TEXT,
+      created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+      last_login_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      UNIQUE (provider, provider_id)
+    );
+    CREATE TABLE IF NOT EXISTS activity_log (
+      id         BIGSERIAL PRIMARY KEY,
+      user_id    BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      action     TEXT NOT NULL,
+      metadata   JSONB NOT NULL DEFAULT '{}',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS activity_log_user_idx ON activity_log (user_id, created_at DESC);
+  `);
+}
+
+module.exports = { pool, migrate };
