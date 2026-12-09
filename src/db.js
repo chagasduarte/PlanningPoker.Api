@@ -3,8 +3,10 @@ const { databaseUrl } = require('./config');
 
 const pool = new Pool({
   connectionString: databaseUrl,
-  // Postgres gerenciado (Render etc.) exige SSL; local não.
-  ssl: /localhost|127\.0\.0\.1/.test(databaseUrl) ? false : { rejectUnauthorized: false },
+  // Postgres gerenciado (Render etc.) exige SSL; local/Docker não (DATABASE_SSL=false).
+  ssl: process.env.DATABASE_SSL === 'false' || /localhost|127\.0\.0\.1/.test(databaseUrl)
+    ? false
+    : { rejectUnauthorized: false },
 });
 
 async function migrate() {

@@ -136,7 +136,7 @@ router.get('/:provider/callback', async (req, res) => {
     await logActivity(user.id, 'login', { provider: name });
 
     // Token no fragmento (#) para não aparecer em logs de servidor.
-    res.redirect(`${config.frontendUrl}/auth/callback#token=${signToken(user)}`);
+    res.redirect(`${config.frontendUrl}/login/callback#token=${signToken(user)}`);
   } catch (err) {
     console.error('Erro no callback OAuth:', err.message);
     fail('oauth_failed');
