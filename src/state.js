@@ -12,4 +12,4 @@ function dropIfEmpty(roomId) {
 
 const onlineCount = (roomId) => games.get(roomId)?.users.length ?? 0;
 
-module.exports = { games, getGame, dropIfEmpty, onlineCount };
+module.exports = { games, getGame, dropIfEmpty, onlineCount }; 
