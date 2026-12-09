@@ -27,6 +27,16 @@ async function migrate() {
       metadata   JSONB NOT NULL DEFAULT '{}',
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
+    CREATE TABLE IF NOT EXISTS rooms (
+      id            TEXT PRIMARY KEY,
+      owner_id      BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      name          TEXT NOT NULL,
+      is_public     BOOLEAN NOT NULL,
+      password_hash TEXT,
+      created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+      CHECK (is_public OR password_hash IS NOT NULL)
+    );
+    CREATE INDEX IF NOT EXISTS rooms_owner_idx ON rooms (owner_id);
     CREATE INDEX IF NOT EXISTS activity_log_user_idx ON activity_log (user_id, created_at DESC);
   `);
 }

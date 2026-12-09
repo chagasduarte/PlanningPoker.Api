@@ -36,3 +36,16 @@ Socket.io exige `auth: { token }`. Atividades registradas: `login`, `logout`, `j
 ## Produção (Render)
 
 Defina `DATABASE_URL` (Postgres do Render), `JWT_SECRET`, `API_URL` (URL pública da API), `FRONTEND_URL` (origem exata do frontend, usada no CORS) e as credenciais OAuth.
+
+## Salas
+
+Cada usuário pode criar salas, **públicas** (qualquer logado entra) ou **privadas** (exigem a senha definida na criação; o dono entra sem senha). A senha é guardada com scrypt + salt.
+
+| Rota (Bearer) | Descrição |
+|---|---|
+| `GET /rooms` | `{ public, mine }` — salas públicas e as do usuário, com contagem online |
+| `POST /rooms` | `{ name, isPublic, password? }` (senha de 4 a 100 caracteres se privada) |
+| `GET /rooms/:id` | metadados da sala (sem a senha) |
+| `DELETE /rooms/:id` | apenas o dono; expulsa quem está na sala |
+
+Socket: `join` com `{ roomId, role, password? }` e ack `{ ok } | { ok:false, error }` (`not_found`, `wrong_password`, `already_joined`, `server_error`). Eventos de votação são isolados por sala. `leave` sai da sala sem desconectar. Novas atividades: `create_room`, `delete_room`.
